@@ -8,7 +8,8 @@ const connectionSchema = new mongoose.Schema(
     access_token: { type: String, required: true },
     refresh_token: { type: String },
     expiry_date: { type: Number },
-    scope: { type: String }
+    scope: { type: String },
+    member_urn: { type: String } // e.g. "urn:li:person:jPvqK0CKy5"
   },
   { timestamps: true }
 );

@@ -8,7 +8,10 @@ import llmRouter from './routes/llm';
 import agentRouter from './routes/agent';
 import authRouter  from './routes/auth';
 import driveRouter from "./routes/drive";
+import linkedinAuthRouter   from './routes/linkedinAuth';
+import linkedinToolRouter from "./routes/linkedinTool";
 
+import linkedinToolsRoutes from './routes/linkedinTools';
 
 const app = express();
 app.use(cors());
@@ -17,6 +20,9 @@ app.use(express.json());
 app.get("/api/health",(_,res) =>{
     res.json({ok : true, msg: "Backend running"});
 });
+
+// to do something with linkedin , prefer this route and code file - linkedinTools.ts
+app.use("/api/tools/linkedin", linkedinToolsRoutes);
 
 // mounting user routes
 app.use("/api/users",usersRouter);
@@ -27,7 +33,11 @@ app.use("/api/agent", agentRouter);
 // mounting auth routes
 app.use("/api/auth", authRouter);
 // mounting drive routes
-app.use("/api/drive", driveRouter);
+app.use("/api/drivetools", driveRouter);
+// mounting linkedin related auth routes
+app.use("/api/auth/linkedin", linkedinAuthRouter);
+// mounting linkedin tool router
+app.use("/api/tools", linkedinToolRouter);
 
 
 
