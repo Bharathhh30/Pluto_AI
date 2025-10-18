@@ -35,6 +35,7 @@ router.get("/debug", async (req, res) => {
 router.post("/post", async (req, res) => {
   try {
     const { userId, caption, hashtags = [], driveFileId } = req.body;
+    console.log("i came here",driveFileId)
     if (!userId || !caption || !driveFileId) {
       return res.status(400).json({ ok: false, error: "userId, caption, driveFileId required" });
     }

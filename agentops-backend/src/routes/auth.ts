@@ -14,11 +14,16 @@ const oauth2Client = new google.auth.OAuth2(
 
 // Step 1: Redirect user to Google login
 router.get('/google',(req,res)=>{
+
+    const userId = req.query.userId as string;
+    if (!userId) return res.status(400).send("Missing userId");
+  //console.log(req.query);
     const scopes = ["https://www.googleapis.com/auth/drive.readonly"];
     const url = oauth2Client.generateAuthUrl({
     access_type: "offline",
     scope: scopes,
     prompt: "consent",
+    state: userId,
   });
   res.redirect(url);
 })
@@ -26,15 +31,16 @@ router.get('/google',(req,res)=>{
 // Step 2: Callback from Google
 router.get('/google/callback',async (req,res)=>{
     try{
-        const {code} = req.query;
+        const {code,state } = req.query;  // state contains userId
+        if (!code || !state) throw new Error("Missing code or state");
+
         const {tokens} = await oauth2Client.getToken(code as string);
         oauth2Client.setCredentials(tokens);
 
         // TODO: save tokens to MongoDB (per user)
-        console.log("✅ Google tokens:", tokens);
+        // console.log("✅ Google tokens:", tokens);
 
-        // TEMP: hardcode until auth is ready
-        const userId = "68bd22c3565c7c38b9cc8f4c"; // replace with a real _id from your MongoDB Users collection
+        const userId = state as string; //  retrieve userId from state
 
         await Connection.findOneAndUpdate(
           { userId, provider: "google" },
@@ -48,7 +54,7 @@ router.get('/google/callback',async (req,res)=>{
         );
 
 
-        res.json({ ok: true, tokens });
+        res.redirect(`http://localhost:5173/post?userId=${userId}`);
     }catch (err: any) {
     console.error("Google OAuth error:", err);
     res.status(500).json({ ok: false, error: err.message });

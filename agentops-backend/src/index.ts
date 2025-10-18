@@ -10,6 +10,10 @@ import authRouter  from './routes/auth';
 import driveRouter from "./routes/drive";
 import linkedinAuthRouter   from './routes/linkedinAuth';
 import linkedinToolRouter from "./routes/linkedinTool";
+import connectionsRouter from "./routes/connections";
+
+import agentRoutes from "./routes/agents";
+
 
 import linkedinToolsRoutes from './routes/linkedinTools';
 
@@ -38,7 +42,12 @@ app.use("/api/drivetools", driveRouter);
 app.use("/api/auth/linkedin", linkedinAuthRouter);
 // mounting linkedin tool router
 app.use("/api/tools", linkedinToolRouter);
+// mountinf connection status router
+app.use("/api/connections", connectionsRouter);
 
+
+// currently using this not agentRouter
+app.use("/api/agent", agentRoutes);
 
 
 

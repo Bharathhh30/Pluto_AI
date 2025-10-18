@@ -24,8 +24,9 @@ router.get("/callback", async (req, res) => {
   try {
     const { code, state } = req.query;
     if (!code) return res.status(400).json({ ok: false, error: "Missing code" });
+    if (!state) return res.status(400).json({ ok: false, error: "Missing state" });
+
     const userId = String(state || "");
-    if (!userId) return res.status(400).json({ ok: false, error: "Missing state userId" });
 
     // 1. Exchange code for token
     const tokenRes = await axios.post(
@@ -54,6 +55,7 @@ router.get("/callback", async (req, res) => {
     // const memberId = meRes.data.id;
     // const memberUrn = `urn:li:member:${memberId}`;
 
+     // Get member URN using id_token (OpenID)
     const userinfoRes = await axios.get("https://api.linkedin.com/v2/userinfo",{
       headers:{Authorization : `Bearer ${tokens.access_token}`},
     });
@@ -74,7 +76,7 @@ router.get("/callback", async (req, res) => {
       { upsert: true, new: true }
     );
 
-    res.json({ ok: true, tokens, memberUrn });
+    res.redirect(`http://localhost:5173/post?userId=${userId}`)
   } catch (err: any) {
     console.error("LinkedIn callback error:", err.response?.data || err.message);
     res.status(500).json({ ok: false, error: err.response?.data || err.message });
